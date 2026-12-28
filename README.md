@@ -9,9 +9,46 @@ code stays in the browser.
 2. Start MongoDB and create a `.env` file in the project root with
    `MONGO_URI=mongodb://127.0.0.1:27017/codecat`.
    If you already have a database, keep your existing `MONGO_URI`.
-3. For a fresh **development** database, run `node seeds/seed.js`.
-   This replaces every document in the configured `snippets` collection.
+3. Run `npm run snippets:check`, then `npm run seed` to add the library to MongoDB.
 4. Run `node app.js` and open http://localhost:7070.
+
+## Add practice snippets in bulk
+
+Add files to `seeds/data/<language>/<difficulty>/`. Use `python`, `java` or `cpp`
+and `beginner`, `intermediate` or `advanced`. No changes to the app are needed.
+
+- One example per `.py`, `.java` or `.cpp` file, matching the language folder.
+- Or many per `.txt` pack, separated by a line containing only `===`.
+  The original `<language>/<difficulty>.txt` files still work.
+
+For example, `seeds/data/python/beginner/strings.txt` could contain:
+
+```text
+print("hello".upper())
+===
+name = "Ada"
+print(name[::-1])
+```
+
+`npm run snippets:check` validates the files and counts unique snippets **without
+connecting to MongoDB**. It checks the format, not syntax. Use reviewed code
+you have permission to share. Keep examples within 5,000 characters and use
+printable ASCII and newlines after whitespace cleanup. Snippets are never executed.
+
+`npm run seed` imports into the database specified by `MONGO_URI`. It inserts
+only new combinations of language, difficulty and cleaned code, in batches of
+500. Re-running it preserves existing IDs and unrelated records. Editing a snippet
+adds a new version; removing a file does not delete anything from the database.
+The first run creates a unique index. If the database already contains exact
+duplicates, resolve those before retrying the import.
+
+To check and import just one pack from outside the repository, pass a folder
+containing the same language/difficulty structure (a subset is fine):
+
+```sh
+npm run snippets:check -- ./my-pack
+npm run seed -- ./my-pack
+```
 
 ## Practice controls
 

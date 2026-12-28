@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "snippets:check": "node seeds/seed.js --dry-run",
+    "seed": "node seeds/seed.js",
     "test": "node --test",
     "test:browser": "node --test tests/browser.js"
   },
