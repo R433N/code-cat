@@ -16,3 +16,6 @@ services:
       # Render asks for this value during setup. Never commit it.
       - key: MONGO_URI
         sync: false
+      # Public ID, visible in the page source. Remove it to turn analytics off.
+      - key: UMAMI_WEBSITE_ID
+        value: e01cacc7-73f2-4a9b-bd90-1349999f858e

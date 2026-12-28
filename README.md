@@ -25,6 +25,12 @@ code stays in the browser.
 
 Free services sleep after 15 minutes without traffic and take about a minute to wake.
 
+## Visitor analytics
+
+Set `UMAMI_WEBSITE_ID` to count visits and practice rounds with
+[Umami](https://umami.is). Without it, no analytics script is loaded. Events record
+the language, difficulty, speed and accuracy, never the code or keystrokes.
+
 ## Add practice snippets in bulk
 
 Add files to `seeds/data/<language>/<difficulty>/`. Use `python`, `java` or `cpp`

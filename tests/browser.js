@@ -198,3 +198,50 @@ test('changing languages cancels the old request; a stalled request times out', 
     release();
     assert.match(await page.textContent('#load-status'), /Could not load/);
 });
+
+test('analytics are off by default and never include practice text', async t => {
+    const plain = await openGame(t, route => route.fulfill({ json: { id: 'a', code: 'abc' } }));
+    await plain.waitForSelector('#game:focus');
+    assert.equal(await plain.locator('script[data-website-id]').count(), 0);
+    await plain.keyboard.type('abc');
+    await plain.waitForSelector('#results');
+
+    app.locals.umamiId = 'test-id';
+    t.after(() => { delete app.locals.umamiId; });
+    const context = await browser.newContext();
+    t.after(() => context.close());
+    await context.route('https://fonts.googleapis.com/**', route => route.abort());
+    await context.route('https://cloud.umami.is/**', route => route.fulfill({
+        contentType: 'text/javascript',
+        body: 'window.events = []; window.umami = { track: (...args) => { events.push(args); throw new Error("offline"); } };'
+    }));
+    await context.route('**/api/snippet/**', route => route.fulfill({ json: { id: 'a', code: 'abc' } }));
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    await page.goto(`http://127.0.0.1:${server.address().port}`);
+    await page.waitForSelector('#game:focus');
+    assert.equal(await page.getAttribute('script[data-website-id]', 'data-website-id'), 'test-id');
+    await page.keyboard.type('abc');
+    await page.click('#playAgain');
+    await page.waitForSelector('#game:focus');
+    await page.click('#pasteCode');
+    await page.fill('#editor', 'secret');
+    await page.keyboard.press('Control+Enter');
+    await page.keyboard.type('secret');
+    await page.waitForSelector('#results');
+
+    const events = await page.evaluate(() => window.events);
+    const library = { source: 'library', language: 'python', difficulty: 'beginner' };
+    assert.deepEqual(events.map(([name]) => name), [
+        'round-started', 'round-finished', 'next-snippet', 'paste-opened', 'round-started', 'round-finished'
+    ]);
+    assert.deepEqual(events[0][1], library);
+    const { wpm, ...finished } = events[1][1];
+    assert.equal(typeof wpm, 'number');
+    assert.deepEqual(finished, { ...library, accuracy: 100 });
+    assert.deepEqual(events[4][1], { source: 'custom' });
+    assert.doesNotMatch(JSON.stringify(events), /secret/);
+
+    await page.goto(`http://127.0.0.1:${server.address().port}/about`);
+    assert.match(await page.textContent('main'), /without cookies/);
+});

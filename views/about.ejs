@@ -6,6 +6,7 @@
     <title>About | CodeCat</title>
     <link rel="icon" href="/styles/codecat.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles/styles.css">
+    <%- include('layouts/analytics') %>
 </head>
 <body>
     <main class="about">
@@ -16,6 +17,11 @@
             typing did not translate to my coding at all. I would struggle to find the awkard braces and syntax necessary to write code which 
             made me feel frustrated and slow. Therefore, I created CodeCat to help bridge that gap and help programmers improve their coding speed and accuracy.
         </p>
+        <% if (locals.umamiId) { %>
+        <p>CodeCat uses Umami to count visits and practice rounds, without cookies. This includes the language,
+            difficulty, speed and accuracy of a round. The code you paste and the keys you press are never sent.
+        </p>
+        <% } %>
     </main>
 </body>
 </html>

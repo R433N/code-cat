@@ -25,6 +25,16 @@ let mistakeCount = 0;   // wrong characters (still counted after Backspace)
 const decks = new Map();  // Keep each category's place until the page reloads.
 let pendingRequest = null;
 let activeLine = null;
+let round = {};     // where the practice text came from, for analytics
+
+// Never pass practice text or keystrokes here: custom code stays in the browser.
+function track(name, data) {
+    try {
+        window.umami?.track(name, data);
+    } catch {
+        // Analytics must not interrupt practice.
+    }
+}
 
 const timer = new Timer((seconds) => {
     elapsed.textContent = `${Math.floor(seconds)}s`;
@@ -148,6 +158,7 @@ function typeChar(char) {
 
     if (!timer.hasStarted()) {
         timer.start();
+        track('round-started', round);
     }
     typedCount++;
 
@@ -227,6 +238,7 @@ function endGame() {
     document.getElementById('stat-time').textContent = `${timer.getSeconds().toFixed(1)}s`;
 
     document.body.dataset.mode = 'results';
+    track('round-finished', { ...round, wpm: getWpm(), accuracy: getAccuracy() });
     retrySnippet.focus();
 }
 
@@ -307,6 +319,7 @@ async function newGame() {
         deck.previousId = data.id;
         decks.set(category, deck);
         loadStatus.textContent = '';
+        round = { source: 'library', language, difficulty };
         startPractice(code);
     } catch {
         if (request !== pendingRequest) return;
@@ -316,6 +329,11 @@ async function newGame() {
         clearTimeout(timeout);
         if (request === pendingRequest) pendingRequest = null;
     }
+}
+
+function nextSnippet() {
+    track('next-snippet');
+    newGame();
 }
 
 // ---------- Custom code ----------
@@ -340,6 +358,7 @@ function confirmCustomCode() {
         editor.focus();
         return;
     }
+    round = { source: 'custom' };
     startPractice(code);
 }
 
@@ -385,12 +404,15 @@ document.getElementById('retryLoad').addEventListener('click', newGame);
 retrySnippet.addEventListener('click', retryCurrentCode);
 document.getElementById('language').addEventListener('change', newGame);
 document.getElementById('difficulty').addEventListener('change', newGame);
-document.getElementById('newGame').addEventListener('click', newGame);
+document.getElementById('newGame').addEventListener('click', nextSnippet);
 document.getElementById('logo').addEventListener('click', newGame);
-document.getElementById('pasteCode').addEventListener('click', startEditing);
+document.getElementById('pasteCode').addEventListener('click', () => {
+    track('paste-opened');
+    startEditing();
+});
 document.getElementById('confirmCode').addEventListener('click', confirmCustomCode);
 document.getElementById('clearCode').addEventListener('click', clearCustomCode);
-document.getElementById('playAgain').addEventListener('click', newGame);
+document.getElementById('playAgain').addEventListener('click', nextSnippet);
 
 
 newGame();

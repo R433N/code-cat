@@ -69,6 +69,8 @@ module.exports = app;
 
 if (require.main === module) {
     require('dotenv').config();
+    // Visitor analytics stay off unless an Umami website ID is set.
+    app.locals.umamiId = process.env.UMAMI_WEBSITE_ID;
     mongoose.connect(process.env.MONGO_URI)
         .then(() => {
             // Hosts such as Render choose the port; 7070 is for local use.
