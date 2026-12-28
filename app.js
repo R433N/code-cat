@@ -19,31 +19,49 @@ app.get('/about', (req, res) => {
     res.render('about');
 });
 
+// Deal from the end so the browser can pop IDs without shifting the array.
+function shuffle(ids, previousId) {
+    for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    if (ids.length > 1 && String(ids.at(-1)) === previousId) {
+        const last = ids.length - 1;
+        const j = Math.floor(Math.random() * last);
+        [ids[last], ids[j]] = [ids[j], ids[last]];
+    }
+}
+
 app.get('/api/snippet/:language/:difficulty', async (req, res) => {
     const { language, difficulty } = req.params;
     if (!Snippet.LANGUAGES.includes(language) || !Snippet.DIFFICULTIES.includes(difficulty)) {
         return res.status(400).json({ error: 'Unsupported language or difficulty' });
     }
-    // Two distinct candidates let us skip the previous one in a single query.
-    // If the category only contains one snippet, it can still be practised.
-    let candidates;
+    let { id } = req.query;
+    if (id !== undefined && !mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json({ error: 'Invalid snippet ID' });
+    }
+
+    const category = { language, difficulty };
     try {
-        candidates = await Snippet.aggregate([
-            { $match: { language, difficulty } },
-            { $sample: { size: 2 } }
-        ]);
+        // Load IDs only once per round. Subsequent draws are indexed lookups.
+        let remainingIds;
+        if (!id) {
+            const ids = await Snippet.distinct('_id', category);
+            shuffle(ids, req.query.previousId);
+            id = ids.pop();
+            if (req.query.deck === '1') remainingIds = ids;
+        }
+        const snippet = id && await Snippet.findOne({ _id: id, ...category }, 'code').lean();
+        if (!snippet) {
+            return res.status(404).json({ error: 'No snippets found' });
+        }
+        res.set('Cache-Control', 'no-store');
+        res.json({ id: snippet._id, ...category, code: snippet.code, remainingIds });
     } catch (error) {
         console.error('Could not load snippets:', error.message);
         return res.status(503).json({ error: 'Snippets are temporarily unavailable.' });
     }
-
-    const snippet = candidates.find(item => String(item._id) !== req.query.previousId)
-        ?? candidates[0];
-    if (!snippet) {
-        return res.status(404).json({ error: 'No snippets found' });
-    }
-    res.set('Cache-Control', 'no-store');
-    res.json({ id: snippet._id, language, difficulty, code: snippet.code });
 });
 
 // Importing the app in tests shouldn't connect to the development database.

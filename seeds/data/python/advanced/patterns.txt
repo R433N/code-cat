@@ -1,0 +1,178 @@
+from collections import deque
+
+def distances(graph, start):
+    queue = deque([start])
+    depth = {start: 0}
+    while queue:
+        node = queue.popleft()
+        for neighbor in graph.get(node, []):
+            if neighbor not in depth:
+                depth[neighbor] = depth[node] + 1
+                queue.append(neighbor)
+    return depth
+===
+def merge_intervals(intervals):
+    result = []
+    for start, end in sorted(intervals):
+        if result and start <= result[-1][1]:
+            result[-1][1] = max(result[-1][1], end)
+        else:
+            result.append([start, end])
+    return result
+===
+from contextlib import contextmanager
+from time import perf_counter
+
+@contextmanager
+def timed(label):
+    start = perf_counter()
+    try:
+        yield
+    finally:
+        elapsed = perf_counter() - start
+        print(f"{label}: {elapsed:.3f}s")
+===
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Point:
+    x: float
+    y: float
+
+    def __add__(self, other):
+        return Point(self.x + other.x, self.y + other.y)
+
+    def __abs__(self):
+        return (self.x ** 2 + self.y ** 2) ** 0.5
+===
+from collections import deque
+
+def moving_average(values, size):
+    if size < 1:
+        raise ValueError("invalid window")
+    window = deque()
+    total = 0
+    for value in values:
+        window.append(value)
+        total += value
+        if len(window) == size:
+            yield total / size
+            total -= window.popleft()
+===
+def balanced(text):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for char in text:
+        if char in pairs.values():
+            stack.append(char)
+        elif char in pairs:
+            if not stack or stack.pop() != pairs[char]:
+                return False
+    return not stack
+===
+from itertools import groupby
+
+def encode_runs(text):
+    for char, group in groupby(text):
+        length = sum(1 for _ in group)
+        yield char, length
+
+print(list(encode_runs("aaabbc")))
+===
+def walk_tree(tree, path=()):
+    for key, value in tree.items():
+        next_path = path + (key,)
+        if isinstance(value, dict):
+            yield from walk_tree(value, next_path)
+        else:
+            yield next_path, value
+===
+from functools import wraps
+
+def count_calls(func):
+    @wraps(func)
+    def wrapped(*args, **kwargs):
+        wrapped.calls += 1
+        return func(*args, **kwargs)
+    wrapped.calls = 0
+    return wrapped
+===
+def longest_unique(text):
+    last = {}
+    left = best = 0
+    for right, char in enumerate(text):
+        left = max(left, last.get(char, -1) + 1)
+        last[char] = right
+        best = max(best, right - left + 1)
+    return best
+===
+from collections import defaultdict
+
+def anagrams(words):
+    groups = defaultdict(list)
+    for word in words:
+        key = tuple(sorted(word.casefold()))
+        groups[key].append(word)
+    return [group for group in groups.values() if len(group) > 1]
+===
+def permutations(items):
+    if not items:
+        yield ()
+        return
+    for i, item in enumerate(items):
+        rest = items[:i] + items[i + 1:]
+        for suffix in permutations(rest):
+            yield (item,) + suffix
+===
+from heapq import heappop, heappush
+
+def top_scores(scores, limit):
+    heap = []
+    for score in scores:
+        heappush(heap, score)
+        if len(heap) > limit:
+            heappop(heap)
+    return sorted(heap, reverse=True)
+===
+def spiral(matrix):
+    rows = [list(row) for row in matrix]
+    while rows:
+        yield from rows.pop(0)
+        columns = zip(*rows, strict=True)
+        rows = list(reversed(list(columns)))
+===
+class Temperature:
+    def __init__(self, celsius):
+        self.celsius = celsius
+
+    @property
+    def fahrenheit(self):
+        return self.celsius * 1.8 + 32
+
+    @fahrenheit.setter
+    def fahrenheit(self, value):
+        self.celsius = (value - 32) / 1.8
+===
+from itertools import islice
+
+def interleave(left, right):
+    streams = [iter(left), iter(right)]
+    while streams:
+        for stream in streams.copy():
+            chunk = list(islice(stream, 1))
+            if chunk:
+                yield chunk[0]
+            else:
+                streams.remove(stream)
+===
+def longest_streak(values):
+    numbers = set(values)
+    best = 0
+    for start in numbers:
+        if start - 1 in numbers:
+            continue
+        end = start
+        while end in numbers:
+            end += 1
+        best = max(best, end - start)
+    return best

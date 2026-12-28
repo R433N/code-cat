@@ -93,6 +93,38 @@ test('retry resets the same snippet, while next requests another ID', async t =>
     assert.equal(requests[1].searchParams.get('previousId'), 'a');
 });
 
+test('each category keeps its own round across retries, load errors and switches', async t => {
+    const requests = [];
+    const page = await openGame(t, route => {
+        const url = new URL(route.request().url());
+        const id = url.searchParams.get('id');
+        requests.push(url.searchParams);
+        if (url.pathname.includes('/java/')) {
+            return route.fulfill({ json: { id: 'j', code: 'java', remainingIds: ['k'] } });
+        }
+        if (requests.length === 3) return route.abort();
+        if (id) return route.fulfill({ json: { id, code: id } });
+        return route.fulfill({ json: { id: 'a', code: 'a', remainingIds: ['c', 'b'] } });
+    });
+    await page.waitForSelector('#game:focus');
+    await page.keyboard.press('Escape');
+    await page.selectOption('#language', 'java');
+    await page.waitForSelector('#game:focus');
+    assert.equal(await page.textContent('#code'), 'java');
+    await page.selectOption('#language', 'python');
+    await page.click('#retryLoad');
+    await page.waitForSelector('#game:focus');
+    assert.equal(await page.textContent('#code'), 'b');
+    await page.click('#newGame');
+    await page.waitForSelector('#game:focus');
+    assert.equal(await page.textContent('#code'), 'c');
+    await page.click('#newGame');
+    await page.waitForSelector('#game:focus');
+    assert.deepEqual(requests.map(query => query.get('id')), [null, null, 'b', 'b', 'c', null]);
+    assert.equal(requests[5].get('deck'), '1');
+    assert.equal(requests[5].get('previousId'), 'c');
+});
+
 test('editing cancels a pending load and custom retries never fetch', async t => {
     let release;
     const delayed = new Promise(resolve => { release = resolve; });

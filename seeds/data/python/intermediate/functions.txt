@@ -1,0 +1,104 @@
+def word_counts(sentence):
+    counts = {}
+    for word in sentence.lower().split():
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+===
+def flatten(rows):
+    return [item for row in rows for item in row]
+
+print(flatten([[1, 2], [], [3]]))
+===
+def parse_port(text):
+    try:
+        port = int(text)
+    except ValueError:
+        return None
+    return port if 1 <= port <= 65535 else None
+===
+def running_total(values):
+    total = 0
+    for value in values:
+        total += value
+        yield total
+===
+def initials(full_name):
+    parts = full_name.split()
+    return "".join(part[0].upper() for part in parts)
+===
+def find_pair(numbers, target):
+    seen = set()
+    for n in numbers:
+        if target - n in seen:
+            return target - n, n
+        seen.add(n)
+    return None
+===
+def sort_by_length(words):
+    return sorted(words, key=lambda w: (len(w), w))
+
+print(sort_by_length(["bird", "cat", "ant"]))
+===
+def rotate_left(items, steps):
+    if not items:
+        return []
+    steps %= len(items)
+    return items[steps:] + items[:steps]
+===
+def transpose(rows):
+    return [list(column) for column in zip(*rows, strict=True)]
+
+print(transpose([[1, 2], [3, 4]]))
+===
+def label_scores(names, scores):
+    return {
+        name: f"{score:.1f}%"
+        for name, score in zip(names, scores, strict=True)
+    }
+===
+def collatz_steps(n):
+    steps = 0
+    while n > 1:
+        n = 3 * n + 1 if n % 2 else n // 2
+        steps += 1
+    return steps
+===
+def split_by_sign(values):
+    negative, positive = [], []
+    for value in values:
+        if value < 0:
+            negative.append(value)
+        elif value > 0:
+            positive.append(value)
+    return negative, positive
+===
+def last_extension(filename):
+    stem, dot, suffix = filename.rpartition(".")
+    return suffix.lower() if stem and dot else ""
+===
+def merge_counts(left, right):
+    result = left.copy()
+    for key, count in right.items():
+        result[key] = result.get(key, 0) + count
+    return result
+===
+def chunks(items, size):
+    if size < 1:
+        raise ValueError("size must be positive")
+    for start in range(0, len(items), size):
+        yield items[start:start + size]
+===
+def first_repeat(text):
+    seen = set()
+    for char in text:
+        if char in seen:
+            return char
+        seen.add(char)
+    return None
+===
+def pluralize(count, singular, plural=None):
+    if count == 1:
+        return singular
+    return plural or singular + "s"
+
+print(pluralize(2, "mouse", "mice"))

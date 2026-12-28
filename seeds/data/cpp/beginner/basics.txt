@@ -1,0 +1,81 @@
+int minutes = 135;
+std::cout << minutes / 60 << "h ";
+std::cout << minutes % 60 << "m\n";
+===
+double celsius = 22.5;
+double fahrenheit = celsius * 1.8 + 32;
+std::cout << fahrenheit << " F\n";
+===
+std::string word = "keyboard";
+std::cout << word.substr(0, 3) << '\n';
+std::cout << word.substr(3) << '\n';
+===
+for (int i = 3; i > 0; --i) {
+    std::cout << i << '\n';
+}
+std::cout << "Go!\n";
+===
+int a = 12;
+int b = 5;
+if (a > b) {
+    std::swap(a, b);
+}
+===
+std::vector<int> scores = {4, 8};
+scores.push_back(10);
+std::cout << scores.back() << '\n';
+===
+int score = 81;
+std::string result = score >= 60 ? "pass" : "retry";
+std::cout << result << std::endl;
+===
+std::string line;
+std::getline(std::cin, line);
+std::cout << line.size() << " characters\n";
+===
+int points = 0;
+int& alias = points;
+alias += 10;
+std::cout << points << '\n';
+===
+int total = 23;
+while (total >= 5) {
+    total -= 5;
+}
+std::cout << "Change: " << total << '\n';
+===
+std::string text = "a b c";
+for (char ch : text) {
+    if (ch != ' ') std::cout << ch;
+}
+===
+int values[] = {4, 9, 2};
+int best = values[0];
+for (int n : values) {
+    if (n > best) best = n;
+}
+===
+const double price = 4.25;
+int quantity = 3;
+std::cout << std::fixed << std::setprecision(2);
+std::cout << price * quantity << '\n';
+===
+std::string path = "notes.txt";
+auto dot = path.find('.');
+if (dot != std::string::npos) {
+    std::cout << path.substr(dot + 1);
+}
+===
+bool ready = true;
+bool paused = false;
+if (ready && !paused) {
+    std::cout << "Starting...\n";
+}
+===
+for (int row = 1; row <= 5; ++row) {
+    std::cout << std::string(row, '*') << '\n';
+}
+===
+std::pair<int, int> point{3, 7};
+auto [x, y] = point;
+std::cout << '(' << x << ", " << y << ')';

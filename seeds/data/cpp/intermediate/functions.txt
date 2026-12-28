@@ -1,0 +1,125 @@
+int countSpaces(const std::string& text) {
+    int count = 0;
+    for (char ch : text) {
+        if (ch == ' ') ++count;
+    }
+    return count;
+}
+===
+void removeZeros(std::vector<int>& values) {
+    auto end = std::remove(values.begin(), values.end(), 0);
+    values.erase(end, values.end());
+}
+===
+double average(const std::vector<int>& scores) {
+    if (scores.empty()) return 0.0;
+    double sum = std::accumulate(scores.begin(), scores.end(), 0.0);
+    return sum / scores.size();
+}
+===
+std::string reverseWords(const std::string& text) {
+    std::istringstream input(text);
+    std::string word, result;
+    while (input >> word) {
+        if (!result.empty()) result = " " + result;
+        result = word + result;
+    }
+    return result;
+}
+===
+bool isSorted(const std::vector<int>& values) {
+    for (std::size_t i = 1; i < values.size(); ++i) {
+        if (values[i] < values[i - 1]) return false;
+    }
+    return true;
+}
+===
+int digitSum(unsigned int n) {
+    int sum = 0;
+    while (n > 0) {
+        sum += n % 10;
+        n /= 10;
+    }
+    return sum;
+}
+===
+std::vector<int> positives(const std::vector<int>& input) {
+    std::vector<int> output;
+    for (int value : input) {
+        if (value > 0) output.push_back(value);
+    }
+    return output;
+}
+===
+void capitalize(std::string& word) {
+    if (word.empty()) return;
+    unsigned char first = word.front();
+    word.front() = static_cast<char>(std::toupper(first));
+}
+===
+bool hasDuplicate(const std::vector<int>& numbers) {
+    std::set<int> seen;
+    for (int n : numbers) {
+        if (!seen.insert(n).second) return true;
+    }
+    return false;
+}
+===
+std::string repeat(const std::string& word, int count) {
+    std::string result;
+    for (int i = 0; i < count; ++i) {
+        result += word;
+    }
+    return result;
+}
+===
+void printBoard(int size) {
+    for (int row = 0; row < size; ++row) {
+        for (int col = 0; col < size; ++col) {
+            std::cout << ((row + col) % 2 ? '.' : '#');
+        }
+        std::cout << '\n';
+    }
+}
+===
+bool endsWith(const std::string& text, const std::string& suffix) {
+    if (suffix.size() > text.size()) return false;
+    auto start = text.size() - suffix.size();
+    return text.compare(start, suffix.size(), suffix) == 0;
+}
+===
+std::map<char, int> tally(const std::string& text) {
+    std::map<char, int> counts;
+    for (char letter : text) {
+        ++counts[letter];
+    }
+    return counts;
+}
+===
+void sortByLength(std::vector<std::string>& words) {
+    std::stable_sort(words.begin(), words.end(),
+        [](const auto& a, const auto& b) {
+            return a.size() < b.size();
+        });
+}
+===
+std::string join(const std::vector<std::string>& parts) {
+    std::ostringstream out;
+    for (std::size_t i = 0; i < parts.size(); ++i) {
+        if (i > 0) out << ", ";
+        out << parts[i];
+    }
+    return out.str();
+}
+===
+void rotateLeft(std::vector<int>& items, std::size_t steps) {
+    if (items.empty()) return;
+    steps %= items.size();
+    std::rotate(items.begin(), items.begin() + steps, items.end());
+}
+===
+bool allEven(const std::vector<int>& numbers) {
+    return std::all_of(numbers.begin(), numbers.end(), [](int n) {
+        return n % 2 == 0;
+    });
+}

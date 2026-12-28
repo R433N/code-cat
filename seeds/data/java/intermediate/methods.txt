@@ -1,0 +1,136 @@
+static int clamp(int value, int min, int max) {
+    if (min > max) {
+        throw new IllegalArgumentException("Invalid range");
+    }
+    return Math.max(min, Math.min(max, value));
+}
+===
+static String initials(String name) {
+    StringBuilder result = new StringBuilder();
+    for (String part : name.trim().split("\\s+")) {
+        if (!part.isEmpty()) {
+            result.append(Character.toUpperCase(part.charAt(0)));
+        }
+    }
+    return result.toString();
+}
+===
+static int indexOf(int[] values, int target) {
+    for (int i = 0; i < values.length; i++) {
+        if (values[i] == target) {
+            return i;
+        }
+    }
+    return -1;
+}
+===
+static boolean isLeapYear(int year) {
+    if (year % 100 == 0) {
+        return year % 400 == 0;
+    }
+    return year % 4 == 0;
+}
+===
+static int parseOrDefault(String text, int fallback) {
+    try {
+        return Integer.parseInt(text.trim());
+    } catch (NumberFormatException e) {
+        return fallback;
+    }
+}
+===
+static boolean hasDuplicates(List<String> names) {
+    Set<String> seen = new HashSet<>();
+    for (String name : names) {
+        if (!seen.add(name)) {
+            return true;
+        }
+    }
+    return false;
+}
+===
+static long[] totals(int[] prices) {
+    long[] sums = new long[prices.length + 1];
+    for (int i = 0; i < prices.length; i++) {
+        sums[i + 1] = sums[i] + prices[i];
+    }
+    return sums;
+}
+===
+static String extension(String filename) {
+    int dot = filename.lastIndexOf('.');
+    if (dot <= 0) return "";
+    return filename.substring(dot + 1).toLowerCase(Locale.ROOT);
+}
+===
+static void reverse(int[] items) {
+    int end = items.length - 1;
+    for (int i = 0; i < end; i++, end--) {
+        int temp = items[i];
+        items[i] = items[end];
+        items[end] = temp;
+    }
+}
+===
+static List<String> filterByPrefix(List<String> words, String prefix) {
+    List<String> matches = new ArrayList<>();
+    for (String word : words) {
+        if (word.startsWith(prefix)) {
+            matches.add(word);
+        }
+    }
+    return matches;
+}
+===
+static int sumDigits(int value) {
+    int total = 0;
+    while (value != 0) {
+        total += Math.abs(value % 10);
+        value /= 10;
+    }
+    return total;
+}
+===
+static void printGrid(int rows, int cols) {
+    for (int y = 0; y < rows; y++) {
+        for (int x = 0; x < cols; x++) {
+            System.out.print((x + y) % 2 == 0 ? "#" : ".");
+        }
+        System.out.println();
+    }
+}
+===
+static long countWords(String line) {
+    if (line.isBlank()) {
+        return 0;
+    }
+    return line.strip().split("\\s+").length;
+}
+===
+static int gradePoints(char grade) {
+    return switch (grade) {
+        case 'A' -> 4;
+        case 'B' -> 3;
+        case 'C' -> 2;
+        case 'D' -> 1;
+        default -> 0;
+    };
+}
+===
+static double distance(double[] a, double[] b) {
+    double dx = a[0] - b[0];
+    double dy = a[1] - b[1];
+    return Math.hypot(dx, dy);
+}
+===
+static boolean isSorted(int[] numbers) {
+    for (int i = 1; i < numbers.length; i++) {
+        if (numbers[i] < numbers[i - 1]) return false;
+    }
+    return true;
+}
+===
+static String mask(String text) {
+    int hidden = Math.max(0, text.length() - 4);
+    return "*".repeat(hidden) + text.substring(hidden);
+}

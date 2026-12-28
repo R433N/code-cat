@@ -1,0 +1,71 @@
+celsius = 21
+fahrenheit = celsius * 9 / 5 + 32
+print(f"{fahrenheit:.1f} F")
+===
+minutes, seconds = divmod(125, 60)
+print(f"{minutes}:{seconds:02d}")
+===
+colors = ["red", "blue", "green"]
+for color in colors:
+    print(color.upper())
+===
+title = "  Code Cat  "
+slug = title.strip().lower().replace(" ", "-")
+print(slug)
+===
+scores = [82, 90, 75]
+average = sum(scores) / len(scores)
+print(round(average, 2))
+===
+for count in range(3, 0, -1):
+    print(count)
+print("Go!")
+===
+queue = ["Ana", "Ben"]
+queue.append("Lee")
+next_up = queue.pop(0)
+print(next_up)
+===
+number = 42
+if number % 2 == 0:
+    print("even")
+else:
+    print("odd")
+===
+first, last = "Ada Lovelace".split()
+initials = first[0] + last[0]
+print(initials)
+===
+prices = {"tea": 3, "coffee": 4}
+drink = "tea"
+print(prices.get(drink, 0))
+===
+balance = 12
+while balance >= 5:
+    balance -= 5
+print("Change:", balance)
+===
+tags = ["art", "music", "art"]
+unique = set(tags)
+print(sorted(unique))
+===
+left, right = 8, 3
+if left > right:
+    left, right = right, left
+print(left, right)
+===
+word = "keyboard"
+print(word[:3])
+print(word[-5:])
+===
+names = ["Jo", "Max", "Kim"]
+for rank, name in enumerate(names, start=1):
+    print(rank, name)
+===
+def greet(name="friend"):
+    return f"Welcome, {name}!"
+
+print(greet())
+===
+for row in range(1, 5):
+    print("*" * row)

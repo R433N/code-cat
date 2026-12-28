@@ -1,0 +1,189 @@
+static Map<String, Integer> frequencies(List<String> words) {
+    Map<String, Integer> counts = new TreeMap<>();
+    for (String word : words) {
+        String key = word.toLowerCase(Locale.ROOT);
+        counts.merge(key, 1, Integer::sum);
+    }
+    return counts;
+}
+===
+record Student(String name, int score) {}
+
+static List<Student> leaderboard(List<Student> students) {
+    Comparator<Student> order = Comparator
+        .comparingInt(Student::score).reversed()
+        .thenComparing(Student::name);
+    return students.stream().sorted(order).limit(10).toList();
+}
+===
+static <T> List<T> interleave(List<T> a, List<T> b) {
+    List<T> result = new ArrayList<>();
+    Iterator<T> left = a.iterator();
+    Iterator<T> right = b.iterator();
+    while (left.hasNext() || right.hasNext()) {
+        if (left.hasNext()) result.add(left.next());
+        if (right.hasNext()) result.add(right.next());
+    }
+    return result;
+}
+===
+static boolean balanced(String text) {
+    Deque<Character> expected = new ArrayDeque<>();
+    for (char c : text.toCharArray()) {
+        if (c == '(') expected.push(')');
+        if (c == '[') expected.push(']');
+        if (c == ')' || c == ']') {
+            if (expected.isEmpty() || expected.pop() != c) return false;
+        }
+    }
+    return expected.isEmpty();
+}
+===
+static class History<T> {
+    private final Deque<T> undo = new ArrayDeque<>();
+    private final Deque<T> redo = new ArrayDeque<>();
+
+    void save(T state) {
+        undo.push(state);
+        redo.clear();
+    }
+
+    T back() {
+        if (undo.size() > 1) redo.push(undo.pop());
+        return undo.peek();
+    }
+
+    T forward() {
+        if (!redo.isEmpty()) undo.push(redo.pop());
+        return undo.peek();
+    }
+}
+===
+static Map<Integer, List<String>> groupByLength(List<String> names) {
+    return names.stream()
+        .map(String::strip)
+        .filter(name -> !name.isEmpty())
+        .distinct()
+        .sorted()
+        .collect(Collectors.groupingBy(String::length));
+}
+===
+static void insertionSort(int[] values) {
+    for (int i = 1; i < values.length; i++) {
+        int key = values[i];
+        int j = i - 1;
+        while (j >= 0 && values[j] > key) {
+            values[j + 1] = values[j];
+            j--;
+        }
+        values[j + 1] = key;
+    }
+}
+===
+record Node(int value, Node left, Node right) {}
+
+static int height(Node node) {
+    if (node == null) return 0;
+    int left = height(node.left());
+    int right = height(node.right());
+    return 1 + Math.max(left, right);
+}
+===
+static List<Integer> topK(int[] scores, int k) {
+    PriorityQueue<Integer> heap = new PriorityQueue<>();
+    for (int score : scores) {
+        heap.offer(score);
+        if (heap.size() > k) heap.poll();
+    }
+    List<Integer> result = new ArrayList<>(heap);
+    result.sort(Comparator.reverseOrder());
+    return result;
+}
+===
+static int longestRun(String text) {
+    int run = 0;
+    int best = 0;
+    for (int i = 0; i < text.length(); i++) {
+        boolean same = i > 0 && text.charAt(i) == text.charAt(i - 1);
+        run = same ? run + 1 : 1;
+        best = Math.max(best, run);
+    }
+    return best;
+}
+===
+static <T> List<List<T>> chunks(List<T> input, int size) {
+    if (size <= 0) throw new IllegalArgumentException();
+    List<List<T>> parts = new ArrayList<>();
+    int start = 0;
+    while (start < input.size()) {
+        int end = start + Math.min(size, input.size() - start);
+        parts.add(new ArrayList<>(input.subList(start, end)));
+        start = end;
+    }
+    return parts;
+}
+===
+static OptionalInt secondBest(int[] scores) {
+    return Arrays.stream(scores)
+        .distinct()
+        .boxed()
+        .sorted(Comparator.reverseOrder())
+        .skip(1)
+        .mapToInt(Integer::intValue)
+        .findFirst();
+}
+===
+record Range(int start, int end) {
+    Range {
+        if (end < start) {
+            throw new IllegalArgumentException("Reversed range");
+        }
+    }
+
+    boolean contains(int value) {
+        return start <= value && value < end;
+    }
+}
+===
+static List<String> visit(Map<String, List<String>> graph, String start) {
+    Set<String> seen = new LinkedHashSet<>();
+    Queue<String> todo = new ArrayDeque<>();
+    todo.add(start);
+    while (!todo.isEmpty()) {
+        String node = todo.remove();
+        if (seen.add(node)) {
+            todo.addAll(graph.getOrDefault(node, List.of()));
+        }
+    }
+    return List.copyOf(seen);
+}
+===
+static int[][] transpose(int[][] grid) {
+    if (grid.length == 0) return new int[0][0];
+    int[][] result = new int[grid[0].length][grid.length];
+    for (int row = 0; row < grid.length; row++) {
+        for (int col = 0; col < result.length; col++) {
+            result[col][row] = grid[row][col];
+        }
+    }
+    return result;
+}
+===
+enum Direction {
+    NORTH, EAST, SOUTH, WEST;
+
+    Direction turnRight() {
+        Direction[] directions = values();
+        int index = (ordinal() + 1) % directions.length;
+        return directions[index];
+    }
+}
+===
+static <T> Map<T, Integer> firstPositions(List<T> values) {
+    Map<T, Integer> positions = new LinkedHashMap<>();
+    int index = 0;
+    for (T value : values) {
+        positions.putIfAbsent(value, index++);
+    }
+    return positions;
+}
