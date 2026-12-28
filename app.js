@@ -13,7 +13,11 @@ app.use('/javascript', express.static(path.join(__dirname, 'javascript')));
 
 app.get('/', (req, res) => {
     res.render('home');
-})
+});
+
+app.get('/about', (req, res) => {
+    res.render('about');
+});
 
 app.get('/api/snippet/:language/:difficulty', async (req, res) => {
     const { language, difficulty } = req.params;

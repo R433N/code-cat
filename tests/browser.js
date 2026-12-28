@@ -29,6 +29,19 @@ async function openGame(t, handleSnippet) {
     return page;
 }
 
+test('footer links to the repository and the About page leads back to practice', async t => {
+    const page = await openGame(t, route => route.fulfill({ json: { id: 'a', code: 'abc' } }));
+    const github = page.getByRole('link', { name: 'GitHub' });
+    assert.equal(await github.getAttribute('href'), 'https://github.com/R433N/monkeytype');
+    assert.equal(await github.getAttribute('target'), '_blank');
+
+    await page.getByRole('link', { name: 'About' }).click();
+    assert.equal(new URL(page.url()).pathname, '/about');
+    assert.equal(await page.textContent('h1'), 'About CodeCat');
+    await page.getByRole('link', { name: 'Back to practice' }).click();
+    await page.waitForSelector('#game:focus');
+});
+
 test('one set of controls and a large, responsive practice and paste area', async t => {
     const code = Array.from({ length: 30 }, (_, i) => `print(${i})`).join('\n');
     const page = await openGame(t, route => route.fulfill({ json: { id: 'a', code } }));
