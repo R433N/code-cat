@@ -53,7 +53,10 @@ npm run seed -- ./my-pack
 ## Practice controls
 
 - **Esc** in the game or results retries the same code and resets the timer.
-  **Next snippet** loads a random example, avoiding an immediate repeat when possible.
+  **Next snippet** works through a shuffled set for each language and difficulty.
+  Switching categories preserves your place. Reloading the page starts fresh.
+  New imports join the next shuffle. Only IDs and the current snippet are sent
+  to the browser, and no user account or server-side history is needed.
 - **Tab** and **Shift+Tab** navigate the controls.
 - In **Paste**, use **Ctrl/⌘ + ]** to indent and **Ctrl/⌘ + Enter** to start.
   **Simplify punctuation** changes smart quotes, dashes and ellipses in the
@@ -64,7 +67,7 @@ npm run seed -- ./my-pack
 
 ## Tests
 
-`npm test` runs the cleaner and API tests. `npm run test:browser` exercises the
+`npm test` runs the cleaner, importer and API tests. `npm run test:browser` exercises the
 page in an installed Google Chrome. For a nonstandard Chrome or Chromium install,
 set `CHROME_PATH` to the browser executable. Neither suite needs a running app
 or a database.

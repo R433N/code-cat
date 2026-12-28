@@ -22,7 +22,7 @@ let position = 0;   // index of the next character the user should type
 
 let typedCount = 0;     // every character typed, right or wrong
 let mistakeCount = 0;   // wrong characters (still counted after Backspace)
-let previousId = null;
+const decks = new Map();  // Keep each category's place until the page reloads.
 let pendingRequest = null;
 let activeLine = null;
 
@@ -271,13 +271,17 @@ async function newGame() {
     const language = document.getElementById('language').value;
     const difficulty = document.getElementById('difficulty').value;
     filename.textContent = `practice.${extensions[language]}`;
-    const query = previousId ? `?previousId=${encodeURIComponent(previousId)}` : '';
+    const category = `${language}/${difficulty}`;
+    const deck = decks.get(category) ?? { remainingIds: [] };
+    const nextId = deck.remainingIds.at(-1);
+    const query = new URLSearchParams(nextId ? { id: nextId } : { deck: '1' });
+    if (!nextId && deck.previousId) query.set('previousId', deck.previousId);
     const request = new AbortController();
     pendingRequest = request;
     const timeout = setTimeout(() => request.abort(), 10000);
 
     try {
-        const response = await fetch(`/api/snippet/${language}/${difficulty}${query}`, {
+        const response = await fetch(`/api/snippet/${category}?${query}`, {
             signal: request.signal
         });
         const data = await response.json();
@@ -285,6 +289,8 @@ async function newGame() {
         if (request !== pendingRequest) return;
 
         if (response.status === 404 && data.error) {
+            // A removed snippet should not leave Retry stuck requesting the same ID.
+            decks.delete(category);
             document.body.dataset.mode = 'error';
             loadStatus.textContent = 'No snippets found. Change the selection or paste your own code.';
             return;
@@ -295,7 +301,11 @@ async function newGame() {
         const code = cleanCode(data.code);
         if (!code) throw new Error('Empty snippet');
 
-        previousId = data.id;
+        // Only consume the draw after a successful, non-cancelled request.
+        if (nextId) deck.remainingIds.pop();
+        else deck.remainingIds = data.remainingIds ?? [];
+        deck.previousId = data.id;
+        decks.set(category, deck);
         loadStatus.textContent = '';
         startPractice(code);
     } catch {
