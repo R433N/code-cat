@@ -17,9 +17,20 @@ function fixture(t, files) {
     return root;
 }
 
+test('the bundled library has at least 20 distinct exercises in every category', async () => {
+    const { docs, duplicates } = await readLibrary();
+    assert.equal(duplicates, 0);
+    for (const language of Snippet.LANGUAGES) {
+        for (const difficulty of Snippet.DIFFICULTIES) {
+            const items = docs.filter(doc => doc.language === language && doc.difficulty === difficulty);
+            assert.ok(items.length >= 20, `${language}/${difficulty}`);
+        }
+    }
+});
+
 test('reads existing lists, new text packs and single files, skipping normalized duplicates', async t => {
     const root = fixture(t, {
-        'python/beginner.txt': 'print(1)\r\n===\r\nprint(2)',
+        'python/beginner.txt': 'print(1)\r\n===\r\nprint(2)\r\n===\r\n',
         'python/beginner/extra.txt': '    print(2)  \n===\nprint(3)',
         'python/beginner/example.py': 'print(4)',
         'python/advanced/demo.py': 'print(1)'
@@ -37,7 +48,7 @@ test('rejects invalid imports and identifies the offending file or snippet', asy
         ['ruby/beginner.txt', 'foo', /ruby/],
         ['java/expert.txt', 'foo', /expert/],
         ['cpp/beginner/example.py', 'foo', /example\.py/],
-        ['python/beginner.txt', 'ok\n===\n\t', /Empty snippet.*snippet 2/],
+        ['python/beginner.txt', 'ok\n===\n\t\n===\nok', /Empty snippet.*snippet 2/],
         ['python/beginner.txt', 'ok\n===\n\u0000', /ASCII.*snippet 2/],
         ['java/beginner.txt', 'a'.repeat(5001), /too long/]
     ]) {

@@ -47,6 +47,8 @@ async function readLibrary(root = path.join(__dirname, 'data')) {
     for (const { language, difficulty, source, ext } of libraryFiles(root)) {
         const content = fs.readFileSync(source, 'utf8').replace(/\r\n?/g, '\n');
         const snippets = ext === '.txt' ? content.split(/^===$/m) : [content];
+        // Legacy packs may end with a separator after the final example.
+        if (snippets.length > 1 && !snippets.at(-1).trim()) snippets.pop();
         for (const [index, raw] of snippets.entries()) {
             const location = `${source} (snippet ${index + 1})`;
             if (raw.trim().length > 5000) throw new Error(`Snippet too long: ${location}`);
