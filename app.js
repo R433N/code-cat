@@ -71,8 +71,10 @@ if (require.main === module) {
     require('dotenv').config();
     mongoose.connect(process.env.MONGO_URI)
         .then(() => {
-            app.listen(7070, () => {
-                console.log('server running on port 7070');
+            // Hosts such as Render choose the port; 7070 is for local use.
+            const port = process.env.PORT || 7070;
+            app.listen(port, () => {
+                console.log(`server running on port ${port}`);
             });
         })
         .catch(err => {

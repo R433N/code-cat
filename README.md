@@ -10,7 +10,20 @@ code stays in the browser.
    `MONGO_URI=mongodb://127.0.0.1:27017/codecat`.
    If you already have a database, keep your existing `MONGO_URI`.
 3. Run `npm run snippets:check`, then `npm run seed` to add the library to MongoDB.
-4. Run `node app.js` and open http://localhost:7070.
+4. Run `npm start` and open http://localhost:7070.
+
+## Deploy to Render
+
+`render.yaml` describes a free web service that redeploys on every push to `main`.
+
+1. Create a hosted MongoDB database, such as MongoDB Atlas, and allow connections
+   from Render.
+2. Fill that database from your computer. Put its address in `.env` as `MONGO_URI`,
+   then run `npm run seed`.
+3. In the Render Dashboard, choose **New > Blueprint**, select this repository and
+   enter `MONGO_URI` when asked. Never commit the address.
+
+Free services sleep after 15 minutes without traffic and take about a minute to wake.
 
 ## Add practice snippets in bulk
 
