@@ -1,0 +1,192 @@
+template <typename T>
+std::optional<T> takeLast(std::vector<T>& items) {
+    if (items.empty()) return std::nullopt;
+    T value = std::move(items.back());
+    items.pop_back();
+    return value;
+}
+===
+struct Point {
+    double x, y;
+
+    Point operator+(const Point& other) const {
+        return {x + other.x, y + other.y};
+    }
+
+    double length() const {
+        return std::hypot(x, y);
+    }
+};
+===
+std::string encodeRuns(const std::string& text) {
+    std::string out;
+    for (std::size_t i = 0; i < text.size();) {
+        auto start = i++;
+        while (i < text.size() && text[i] == text[start]) ++i;
+        out += text[start];
+        out += std::to_string(i - start);
+    }
+    return out;
+}
+===
+template <class T, class Predicate>
+std::vector<T> selectIf(const std::vector<T>& data, Predicate keep) {
+    std::vector<T> result;
+    result.reserve(data.size());
+    std::copy_if(data.begin(), data.end(),
+                 std::back_inserter(result), keep);
+    return result;
+}
+===
+class MovingAverage {
+    std::deque<double> data;
+    double sum = 0;
+
+public:
+    double add(double value) {
+        data.push_back(value);
+        sum += value;
+        if (data.size() > 5) {
+            sum -= data.front();
+            data.pop_front();
+        }
+        return sum / data.size();
+    }
+};
+===
+struct Node {
+    int value;
+    std::unique_ptr<Node> left, right;
+};
+
+void visit(const Node* node) {
+    if (!node) return;
+    visit(node->left.get());
+    std::cout << node->value << ' ';
+    visit(node->right.get());
+}
+===
+std::vector<int> mergeSorted(const std::vector<int>& a,
+                             const std::vector<int>& b) {
+    std::vector<int> result;
+    result.reserve(a.size() + b.size());
+    std::merge(a.begin(), a.end(), b.begin(), b.end(),
+               std::back_inserter(result));
+    return result;
+}
+===
+bool balanced(const std::string& text) {
+    std::stack<char> expected;
+    for (char c : text) {
+        if (c == '(') expected.push(')');
+        if (c == '[') expected.push(']');
+        if (c == ')' || c == ']') {
+            if (expected.empty() || expected.top() != c) return false;
+            expected.pop();
+        }
+    }
+    return expected.empty();
+}
+===
+template <typename... Values>
+void printLine(std::ostream& out, const Values&... values) {
+    std::size_t index = 0;
+    ((out << (index++ ? ", " : "") << values), ...);
+    out << '\n';
+}
+===
+using Interval = std::pair<int, int>;
+
+std::vector<Interval> combine(std::vector<Interval> ranges) {
+    std::sort(ranges.begin(), ranges.end());
+    std::vector<Interval> result;
+    for (auto [start, end] : ranges) {
+        if (result.empty() || result.back().second < start) {
+            result.emplace_back(start, end);
+        } else {
+            int& last = result.back().second;
+            last = std::max(last, end);
+        }
+    }
+    return result;
+}
+===
+template <class T>
+class Stack {
+    std::vector<T> items;
+
+public:
+    void push(T value) {
+        items.push_back(std::move(value));
+    }
+
+    T pop() {
+        if (items.empty()) throw std::out_of_range("empty");
+        T value = std::move(items.back());
+        items.pop_back();
+        return value;
+    }
+};
+===
+std::size_t longestUnique(const std::string& text) {
+    std::unordered_map<char, std::size_t> next;
+    std::size_t left = 0, best = 0;
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        left = std::max(left, next[text[i]]);
+        best = std::max(best, i - left + 1);
+        next[text[i]] = i + 1;
+    }
+    return best;
+}
+===
+template <class T, std::size_t N>
+constexpr T dot(const std::array<T, N>& a,
+                const std::array<T, N>& b) {
+    T total{};
+    for (std::size_t i = 0; i < N; ++i) {
+        total += a[i] * b[i];
+    }
+    return total;
+}
+===
+std::vector<int> topScores(const std::vector<int>& values,
+                           std::size_t limit) {
+    std::priority_queue<int> heap(values.begin(), values.end());
+    std::vector<int> scores;
+    while (!heap.empty() && scores.size() < limit) {
+        scores.push_back(heap.top());
+        heap.pop();
+    }
+    return scores;
+}
+===
+class Label {
+    std::string text;
+
+public:
+    explicit Label(std::string value) : text(std::move(value)) {}
+
+    friend std::ostream& operator<<(std::ostream& out,
+                                    const Label& label) {
+        return out << '[' << label.text << ']';
+    }
+};
+===
+std::vector<int> uniqueSorted(std::vector<int> values) {
+    std::sort(values.begin(), values.end());
+    auto last = std::unique(values.begin(), values.end());
+    values.erase(last, values.end());
+    return values;
+}
+===
+using Groups = std::map<std::string, std::vector<std::string>>;
+
+Groups groupAnagrams(const std::vector<std::string>& words) {
+    Groups groups;
+    for (const auto& word : words) {
+        auto key = word;
+        std::sort(key.begin(), key.end());
+        groups[key].push_back(word);
+    }
+    return groups;
+}

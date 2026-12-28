@@ -1,0 +1,78 @@
+int seconds = 185;
+int minutes = seconds / 60;
+System.out.printf("%d:%02d%n", minutes, seconds % 60);
+===
+String title = "  Code Cat ";
+String slug = title.trim().toLowerCase().replace(' ', '-');
+System.out.println(slug);
+===
+double radius = 2.5;
+double area = Math.PI * radius * radius;
+System.out.printf("Area: %.2f%n", area);
+===
+for (int count = 3; count > 0; count--) {
+    System.out.println(count);
+}
+System.out.println("Go!");
+===
+int score = 75;
+String result = score >= 60 ? "pass" : "retry";
+System.out.println(result);
+===
+String[] pets = {"cat", "dog", "fish"};
+for (String pet : pets) {
+    System.out.println(pet.toUpperCase());
+}
+===
+int left = 8;
+int right = 3;
+int temp = left;
+left = right;
+right = temp;
+===
+String file = "notes.txt";
+if (file.endsWith(".txt")) {
+    System.out.println("Text file");
+}
+===
+int balance = 19;
+while (balance >= 5) {
+    balance -= 5;
+}
+System.out.println("Change: " + balance);
+===
+int[] scores = {8, 12, 5};
+int best = scores[0];
+for (int score : scores) {
+    best = Math.max(best, score);
+}
+===
+String name = "Ada Lovelace";
+int space = name.indexOf(' ');
+System.out.println(name.substring(0, space));
+===
+int sides = 6;
+int roll = (int) (Math.random() * sides) + 1;
+System.out.println("Rolled " + roll);
+===
+String[] parts = "red,blue,green".split(",");
+System.out.println(String.join(" + ", parts));
+===
+boolean sunny = true;
+boolean windy = false;
+if (sunny && !windy) {
+    System.out.println("Picnic time");
+}
+===
+int value = Integer.parseInt("42");
+System.out.println(value % 2 == 0);
+===
+for (char letter = 'A'; letter <= 'Z'; letter++) {
+    System.out.print(letter);
+}
+===
+StringBuilder line = new StringBuilder();
+for (int i = 0; i < 4; i++) {
+    line.append('*');
+    System.out.println(line);
+}
